@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${tour.name} + ' — NextStop'">Tour Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav>
+    <a th:href="@{/}" class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span class="brand-name">Next<span>Stop</span></span>
+    </a>
+    <div class="nav-links">
+        <a th:href="@{/tours}">Destinations</a>
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/dashboard}">My Trips</a>
+            <span class="nav-divider"></span>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn-link">Sign out</button>
+            </form>
+        </span>
+        <span sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Sign in</a>
+            <a th:href="@{/register}" class="btn-primary">Get started</a>
+        </span>
+    </div>
+</nav>
+
+<main>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+
+    <div class="detail-layout">
+
+        <!-- Left: Tour info -->
+        <div class="detail-info">
+
+            <div class="detail-title-block">
+                <span class="tour-type-badge"
+                      th:classappend="${tour.tourType.name().toLowerCase()}"
+                      th:text="${tour.tourType}"></span>
+                <h1 th:text="${tour.name}">Tour Name</h1>
+                <p class="destination-large">
+                    <span class="destination-dot" style="width:8px;height:8px;background:var(--primary);border-radius:50%;display:inline-block;"></span>
+                    <span th:text="${tour.destination}"></span>
+                </p>
+                <p class="description-large" th:text="${tour.description}"></p>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Departure date</span>
+                    <span th:text="${tour.startDate}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Return date</span>
+                    <span th:text="${tour.endDate}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Total capacity</span>
+                    <span th:text="${tour.capacity} + ' people'"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Seats available</span>
+                    <span th:text="${tour.availableSeats} + ' seats'"></span>
+                </div>
+            </div>
+
+            <!-- Weather (Adapter pattern) -->
+            <div class="weather-widget" th:if="${weather != null}">
+                <h3>Weather at destination</h3>
+                <div class="weather-info">
+                    <span th:text="${weather.condition()}"></span>
+                    <span th:text="${weather.temperatureCelsius()} + ' °C'"></span>
+                    <span>Humidity: <span th:text="${weather.humidity()}"></span>%</span>
+                    <span th:if="${weather.isSuitableForTour()}"   class="badge-green">Conditions favorable</span>
+                    <span th:unless="${weather.isSuitableForTour()}" class="badge-red">Check conditions</span>
+                </div>
+            </div>
+
+            <!-- Price breakdown (Decorator pattern) -->
+            <div class="pricing-preview">
+                <h3>Price breakdown</h3>
+                <table class="price-table">
+                    <tr>
+                        <td>Base price (per person)</td>
+                        <td>€<span th:text="${#numbers.formatDecimal(tour.basePrice,1,2)}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>Medical insurance (optional)</td>
+                        <td>€75.00</td>
+                    </tr>
+                    <tr>
+                        <td>Certified guide (optional)</td>
+                        <td>€120.00</td>
+                    </tr>
+                    <tr>
+                        <td>Full meals, per day (optional)</td>
+                        <td>€35.00 / day</td>
+                    </tr>
+                    <tr class="price-total">
+                        <td>Total with all extras</td>
+                        <td>€<span th:text="${#numbers.formatDecimal(fullExtrasPrice,1,2)}"></span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right: Booking panel -->
+        <div class="booking-panel">
+            <h2>Reserve your spot</h2>
+
+            <div class="price-highlight">
+                <div class="big-price">
+                    €<span th:text="${#numbers.formatDecimal(basePrice,1,0)}"></span>
+                </div>
+                <div class="per-person">per person, base price</div>
+            </div>
+
+            <!-- Not logged in -->
+            <div sec:authorize="isAnonymous()" class="auth-prompt">
+                <p>Sign in to complete your booking</p>
+                <a th:href="@{/login}"    class="btn-primary btn-full">Sign in</a>
+                <a th:href="@{/register}" class="btn-secondary btn-full">Create account</a>
+            </div>
+
+            <!-- Logged in -->
+            <div sec:authorize="isAuthenticated()">
+                <form th:action="@{/bookings/create}" method="post"
+                      th:object="${bookingRequest}"
+                      style="display:flex;flex-direction:column;gap:1rem;">
+                    <input type="hidden" th:field="*{tourId}">
+
+                    <div class="form-group">
+                        <label for="participants">Number of travelers</label>
+                        <input type="number" id="participants"
+                               th:field="*{participants}"
+                               min="1" th:max="${tour.availableSeats}" value="1">
+                    </div>
+
+                    <div class="extras-group">
+                        <span class="extras-title">Add-ons</span>
+
+                        <div class="extras-item">
+                            <label class="checkbox-label">
+                                <input type="checkbox" th:field="*{withInsurance}">
+                                <div>
+                                    <span>Medical insurance</span>
+                                    <span class="extras-desc">+€75 per person</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="extras-item">
+                            <label class="checkbox-label">
+                                <input type="checkbox" th:field="*{withGuide}">
+                                <div>
+                                    <span>Certified guide</span>
+                                    <span class="extras-desc">+€120 per person</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="extras-item">
+                            <label class="checkbox-label">
+                                <input type="checkbox" th:field="*{withMeals}">
+                                <div>
+                                    <span>Full meals included</span>
+                                    <span class="extras-desc">+€35 per person / day</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div th:if="${tour.availableSeats > 0}">
+                        <button type="submit" class="btn-cta btn-full btn-large">
+                            Confirm booking
+                        </button>
+                    </div>
+                    <div th:unless="${tour.availableSeats > 0}" class="sold-out">
+                        Sold out — no seats available
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="back-link">
+        <a th:href="@{/tours}">&#8592; Back to all tours</a>
+    </div>
+</main>
+
+<footer>
+    <p><span class="footer-brand">NextStop</span> &mdash; © 2026 All rights reserved</p>
+</footer>
+</body>
+</html>

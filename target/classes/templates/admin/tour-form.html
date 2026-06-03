@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${editMode} ? 'Edit Tour — NextStop Admin' : 'New Tour — NextStop Admin'">Tour — Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav>
+    <a th:href="@{/}" class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span class="brand-name">Next<span>Stop</span></span>
+    </a>
+    <div class="nav-links">
+        <a th:href="@{/admin}">Admin panel</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="btn-link">Sign out</button>
+        </form>
+    </div>
+</nav>
+
+<main>
+    <div class="form-page">
+        <div class="form-card">
+            <div class="form-card-header">
+                <h1 th:text="${editMode} ? 'Edit tour' : 'Add new tour'">Tour</h1>
+                <p th:text="${editMode}
+                    ? 'Update the details below and save your changes.'
+                    : 'Fill in the tour details. The type determines creation rules.'"></p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" style="margin:1.5rem 2rem 0" th:text="${error}"></div>
+
+            <form th:action="${editMode} ? @{/admin/tours/{id}/edit(id=${tourId})} : @{/admin/tours}"
+                  method="post" th:object="${tourForm}" novalidate>
+
+                <div class="form-grid">
+                    <div class="form-group form-full">
+                        <label for="name">Tour name</label>
+                        <input type="text" id="name" th:field="*{name}"
+                               placeholder="e.g. Alpine Adventure — Summer 2026">
+                        <span class="field-error" th:if="${#fields.hasErrors('name')}"
+                              th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tourType">Tour type</label>
+                        <select id="tourType" th:field="*{tourType}">
+                            <option value="">Select a type</option>
+                            <option th:each="type : ${tourTypes}"
+                                    th:value="${type}"
+                                    th:text="${type}"></option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('tourType')}"
+                              th:errors="*{tourType}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="destination">Destination</label>
+                        <input type="text" id="destination" th:field="*{destination}"
+                               placeholder="e.g. Alps, Austria">
+                        <span class="field-error" th:if="${#fields.hasErrors('destination')}"
+                              th:errors="*{destination}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="basePrice">Base price (€)</label>
+                        <input type="number" id="basePrice" th:field="*{basePrice}"
+                               step="0.01" min="1" placeholder="850.00">
+                        <span class="field-error" th:if="${#fields.hasErrors('basePrice')}"
+                              th:errors="*{basePrice}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="capacity">Capacity (people)</label>
+                        <input type="number" id="capacity" th:field="*{capacity}"
+                               min="1" max="200" placeholder="15">
+                        <span class="field-error" th:if="${#fields.hasErrors('capacity')}"
+                              th:errors="*{capacity}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Departure date</label>
+                        <input type="date" id="startDate" th:field="*{startDate}">
+                        <span class="field-error" th:if="${#fields.hasErrors('startDate')}"
+                              th:errors="*{startDate}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">Return date</label>
+                        <input type="date" id="endDate" th:field="*{endDate}">
+                        <span class="field-error" th:if="${#fields.hasErrors('endDate')}"
+                              th:errors="*{endDate}"></span>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label for="description">Description</label>
+                        <textarea id="description" th:field="*{description}"
+                                  rows="3"
+                                  placeholder="Describe the experience this tour offers..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/admin}" class="btn-secondary">Cancel</a>
+                    <button type="submit" class="btn-cta btn-large"
+                            th:text="${editMode} ? 'Save changes' : 'Create tour'">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p><span class="footer-brand">NextStop</span> &mdash; © 2026 Admin Panel</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clonează Tur — Admin TourismApp</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<nav>
+    <a th:href="@{/}" class="brand">🌍 TourismApp</a>
+    <div class="nav-links">
+        <a th:href="@{/admin}" class="nav-active">⚙️ Admin</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="btn-link">Deconectare</button>
+        </form>
+    </div>
+</nav>
+
+<main>
+    <div class="form-page">
+        <div class="form-card">
+            <div class="form-card-header">
+                <h1>⧉ Clonează Template</h1>
+                <p>
+                    Creezi un tur real pornind de la template-ul
+                    <strong th:text="${template.name}">Template</strong>
+                    (Pattern Prototype). Turul clonat va fi vizibil în
+                    <em>/tours</em> și poate fi rezervat.
+                </p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <!-- Info template sursă -->
+            <div class="clone-source-box">
+                <span class="clone-source-label">Template sursă</span>
+                <div class="clone-source-details">
+                    <span>📍 <span th:text="${template.destination}"></span></span>
+                    <span>💰 Preț bază: €<span th:text="${#numbers.formatDecimal(template.basePrice,1,2)}"></span></span>
+                    <span>👥 Capacitate: <span th:text="${template.capacity}"></span> persoane</span>
+                    <span>🏷️ Tip: <span th:text="${template.tourType}"></span></span>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/tours/{id}/clone(id=${template.id})}"
+                  method="post" th:object="${cloneForm}" novalidate>
+
+                <div class="form-grid">
+                    <!-- Nume nou -->
+                    <div class="form-group form-full">
+                        <label for="newName">Nume tur clonat *</label>
+                        <input type="text" id="newName" th:field="*{newName}"
+                               th:placeholder="${template.name + ' — Vară 2026'}">
+                        <span class="field-error" th:if="${#fields.hasErrors('newName')}"
+                              th:errors="*{newName}"></span>
+                    </div>
+
+                    <!-- Data plecare -->
+                    <div class="form-group">
+                        <label for="startDate">Data plecare *</label>
+                        <input type="date" id="startDate" th:field="*{startDate}">
+                        <span class="field-error" th:if="${#fields.hasErrors('startDate')}"
+                              th:errors="*{startDate}"></span>
+                    </div>
+
+                    <!-- Data întoarcere -->
+                    <div class="form-group">
+                        <label for="endDate">Data întoarcere *</label>
+                        <input type="date" id="endDate" th:field="*{endDate}">
+                        <span class="field-error" th:if="${#fields.hasErrors('endDate')}"
+                              th:errors="*{endDate}"></span>
+                    </div>
+
+                    <!-- Multiplicator preț -->
+                    <div class="form-group form-full">
+                        <label for="priceMultiplier">Multiplicator preț</label>
+                        <input type="number" id="priceMultiplier" th:field="*{priceMultiplier}"
+                               step="0.01" min="0.1" max="5.0">
+                        <small class="field-hint">
+                            1.0 = preț identic cu template-ul
+                            (€<span th:text="${#numbers.formatDecimal(template.basePrice,1,2)}"></span>),
+                            1.2 = +20%, 0.9 = -10%
+                        </small>
+                        <span class="field-error" th:if="${#fields.hasErrors('priceMultiplier')}"
+                              th:errors="*{priceMultiplier}"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/admin}" class="btn-secondary">Anulează</a>
+                    <button type="submit" class="btn-primary btn-large">
+                        ⧉ Creează Tur din Template
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer><p>© 2026 TourismApp — Admin Panel</p></footer>
+</body>
+</html>

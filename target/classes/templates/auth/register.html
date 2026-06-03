@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create account — NextStop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body class="auth-page">
+
+<nav>
+    <a th:href="@{/}" class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span class="brand-name">Next<span>Stop</span></span>
+    </a>
+</nav>
+
+<main class="auth-container" style="max-width:480px">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Create your account</h1>
+            <p class="auth-subtitle">Join NextStop and start exploring the world</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/register}" method="post" th:object="${registerRequest}" class="auth-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" th:field="*{username}"
+                       placeholder="At least 3 characters" required>
+                <span class="field-error" th:if="${#fields.hasErrors('username')}"
+                      th:errors="*{username}"></span>
+            </div>
+            <div class="form-group">
+                <label for="fullName">Full name</label>
+                <input type="text" id="fullName" th:field="*{fullName}"
+                       placeholder="Your full name" required>
+                <span class="field-error" th:if="${#fields.hasErrors('fullName')}"
+                      th:errors="*{fullName}"></span>
+            </div>
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input type="email" id="email" th:field="*{email}"
+                       placeholder="you@example.com" required>
+                <span class="field-error" th:if="${#fields.hasErrors('email')}"
+                      th:errors="*{email}"></span>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+                <input type="tel" id="phone" th:field="*{phone}"
+                       placeholder="+40722000000">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" th:field="*{password}"
+                       placeholder="Min. 8 chars, uppercase + number" required>
+                <span class="field-error" th:if="${#fields.hasErrors('password')}"
+                      th:errors="*{password}"></span>
+            </div>
+            <button type="submit" class="btn-cta btn-full">Create account</button>
+        </form>
+
+        <p class="auth-footer">
+            Already have an account? <a th:href="@{/login}">Sign in</a>
+        </p>
+    </div>
+</main>
+
+<footer>
+    <p><span class="footer-brand">NextStop</span> &mdash; © 2026 All rights reserved</p>
+</footer>
+</body>
+</html>

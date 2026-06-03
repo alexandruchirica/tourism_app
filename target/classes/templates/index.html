@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NextStop — Discover Your Next Adventure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav>
+    <a th:href="@{/}" class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span class="brand-name">Next<span>Stop</span></span>
+    </a>
+    <div class="nav-links">
+        <a th:href="@{/tours}">Destinations</a>
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/dashboard}">My Trips</a>
+            <span class="nav-divider"></span>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-active">Admin</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn-link">Sign out</button>
+            </form>
+        </span>
+        <span sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Sign in</a>
+            <a th:href="@{/register}" class="btn-primary">Get started</a>
+        </span>
+    </div>
+</nav>
+
+<main>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-eyebrow">Curated Travel Experiences</div>
+        <h1>Your journey starts<br>right here.</h1>
+        <p>Adventure, culture or pure relaxation — find the perfect tour package crafted just for you.</p>
+        <div class="hero-actions">
+            <a th:href="@{/tours(type=ADVENTURE)}" class="btn-type adventure">Adventure</a>
+            <a th:href="@{/tours(type=CULTURAL)}"  class="btn-type cultural">Cultural</a>
+            <a th:href="@{/tours(type=BEACH)}"     class="btn-type beach">Beach</a>
+            <a th:href="@{/tours}"                 class="btn-type">All tours</a>
+        </div>
+    </section>
+
+    <!-- Featured tours -->
+    <section class="featured">
+        <div class="section-header">
+            <h2>Available Tours</h2>
+            <span class="section-count" th:text="${tours.size()} + ' destinations'"></span>
+        </div>
+
+        <div class="tour-grid">
+            <div class="tour-card" th:each="tour : ${tours}">
+                <div class="tour-card-accent"
+                     th:classappend="${tour.tourType.name().toLowerCase()}"></div>
+                <div class="tour-card-body">
+                    <span class="tour-type-badge"
+                          th:classappend="${tour.tourType.name().toLowerCase()}"
+                          th:text="${tour.tourType}"></span>
+                    <h3 th:text="${tour.name}">Tour Name</h3>
+                    <p class="destination">
+                        <span class="destination-dot"></span>
+                        <span th:text="${tour.destination}"></span>
+                    </p>
+                    <p class="description" th:text="${tour.description}"></p>
+                    <div class="tour-meta">
+                        <div class="tour-meta-item">
+                            <span class="tour-meta-label">Departure</span>
+                            <span class="tour-meta-value" th:text="${tour.startDate}"></span>
+                        </div>
+                        <div class="tour-meta-item">
+                            <span class="tour-meta-label">Seats left</span>
+                            <span class="tour-meta-value" th:text="${tour.availableSeats}"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tour-card-footer">
+                    <div class="price">
+                        <span class="price-from">From</span>
+                        <span class="price-amount">
+                            <span class="price-currency">€</span><span
+                            th:text="${#numbers.formatDecimal(tour.basePrice,1,0)}"></span>
+                        </span>
+                    </div>
+                    <a th:href="@{/tours/{id}(id=${tour.id})}" class="btn-cta">View details</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(tours)}" class="empty-state">
+            <p>No tours available right now. Check back soon.</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p><span class="footer-brand">NextStop</span> &mdash; © 2026 All rights reserved</p>
+</footer>
+</body>
+</html>

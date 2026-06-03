@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Trips — NextStop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav>
+    <a th:href="@{/}" class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span class="brand-name">Next<span>Stop</span></span>
+    </a>
+    <div class="nav-links">
+        <a th:href="@{/tours}">Destinations</a>
+        <a th:href="@{/dashboard}" class="nav-active">My Trips</a>
+        <span class="nav-divider"></span>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="btn-link">Sign out</button>
+        </form>
+    </div>
+</nav>
+
+<main>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Welcome back, <span th:text="${user.fullName}">Traveler</span></h1>
+            <p class="subtitle">Manage your bookings and discover new destinations</p>
+        </div>
+        <a th:href="@{/tours}" class="btn-cta">Browse tours</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-section" style="margin-bottom:2.5rem">
+        <div class="stat-card">
+            <span class="stat-number" th:text="${bookings.size()}">0</span>
+            <span class="stat-label">Total bookings</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number"
+                  th:text="${#lists.size(bookings.?[status == 'CONFIRMED'])}">0</span>
+            <span class="stat-label">Confirmed</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number"
+                  th:text="${#lists.size(bookings.?[status == 'CANCELLED'])}">0</span>
+            <span class="stat-label">Cancelled</span>
+        </div>
+    </div>
+
+    <!-- Bookings list -->
+    <section class="bookings-section">
+        <h2>Your bookings</h2>
+
+        <div th:if="${#lists.isEmpty(bookings)}" class="empty-state">
+            <p>You have no bookings yet. Start planning your next adventure.</p>
+            <a th:href="@{/tours}" class="btn-cta">Explore tours</a>
+        </div>
+
+        <div class="bookings-list" th:unless="${#lists.isEmpty(bookings)}">
+            <div class="booking-card" th:each="booking : ${bookings}"
+                 th:classappend="${booking.status == 'CANCELLED'} ? ' cancelled' : ''">
+
+                <div class="booking-header">
+                    <span class="booking-id">Booking #<span th:text="${booking.id}"></span></span>
+                    <span class="booking-status"
+                          th:classappend="${booking.status == 'CONFIRMED'} ? ' status-confirmed' :
+                                          (${booking.status == 'CANCELLED'}  ? ' status-cancelled' : ' status-pending')"
+                          th:text="${booking.status}"></span>
+                </div>
+
+                <h3 th:text="${booking.tourPackage.name}">Tour</h3>
+
+                <p class="booking-destination">
+                    <span style="width:6px;height:6px;background:var(--primary);border-radius:50%;display:inline-block;"></span>
+                    <span th:text="${booking.tourPackage.destination}"></span>
+                </p>
+
+                <div class="booking-meta">
+                    <span>Departure: <strong th:text="${booking.tourPackage.startDate}"></strong></span>
+                    <span>Travelers: <strong th:text="${booking.participants}"></strong></span>
+                    <span>Pricing: <strong th:text="${booking.pricingStrategy}"></strong></span>
+                    <span th:if="${booking.extras != null}">
+                        Add-ons: <strong th:text="${booking.extras}"></strong>
+                    </span>
+                </div>
+
+                <div class="booking-footer">
+                    <span class="booking-amount">
+                        Total: €<span th:text="${#numbers.formatDecimal(booking.finalAmount,1,2)}"></span>
+                    </span>
+                    <form th:if="${booking.status != 'CANCELLED'}"
+                          th:action="@{/bookings/{id}/cancel(id=${booking.id})}"
+                          method="post" style="display:inline"
+                          onsubmit="return confirm('Cancel this booking?')">
+                        <button type="submit" class="btn-secondary" style="font-size:.85rem;padding:.4rem .9rem">Cancel booking</button>
+                    </form>
+                </div>
+
+                <p class="booking-date">
+                    Booked on
+                    <span th:text="${#temporals.format(booking.bookedAt,'dd MMM yyyy, HH:mm')}"></span>
+                </p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p><span class="footer-brand">NextStop</span> &mdash; © 2026 All rights reserved</p>
+</footer>
+</body>
+</html>

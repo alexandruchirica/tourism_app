@@ -1,0 +1,43 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tourism_db
+    environment:
+      POSTGRES_DB: tourismdb
+      POSTGRES_USER: tourism_user
+      POSTGRES_PASSWORD: tourism_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - tourism_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tourism_user -d tourismdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tourism_net
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: tourism_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@tourism.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - tourism_net
+
+volumes:
+  tourism_pgdata:
+    driver: local
+
+networks:
+  tourism_net:
+    driver: bridge

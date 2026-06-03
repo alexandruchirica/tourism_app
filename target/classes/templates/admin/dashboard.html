@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin — NextStop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav>
+    <a th:href="@{/}" class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span class="brand-name">Next<span>Stop</span></span>
+    </a>
+    <div class="nav-links">
+        <a th:href="@{/tours}">Destinations</a>
+        <a th:href="@{/dashboard}">My Trips</a>
+        <span class="nav-divider"></span>
+        <a th:href="@{/admin}" class="nav-active">Admin panel</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="btn-link">Sign out</button>
+        </form>
+    </div>
+</nav>
+
+<main>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+
+    <div class="admin-header">
+        <div>
+            <h1>Admin Panel</h1>
+            <p>Manage tours, bookings, and users</p>
+        </div>
+        <a th:href="@{/admin/tours/new}" class="btn-cta">Add new tour</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-section" style="margin-bottom:2.5rem">
+        <div class="stat-card">
+            <span class="stat-number" th:text="${totalTours}">0</span>
+            <span class="stat-label">Total tours</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" th:text="${totalBookings}">0</span>
+            <span class="stat-label">Total bookings</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" th:text="${totalUsers}">0</span>
+            <span class="stat-label">Users</span>
+        </div>
+    </div>
+
+    <!-- Tours table -->
+    <section class="admin-section">
+        <h2>Tours</h2>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Destination</th>
+                        <th>Price</th>
+                        <th>Seats</th>
+                        <th>Departure</th>
+                        <th>Visible</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="tour : ${allTours}"
+                        th:classappend="${!tour.active} ? ' row-inactive' : ''">
+                        <td th:text="${tour.id}"></td>
+                        <td style="font-weight:600" th:text="${tour.name}"></td>
+                        <td>
+                            <span class="tour-type-badge"
+                                  th:classappend="${tour.tourType.name().toLowerCase()}"
+                                  th:text="${tour.tourType}"></span>
+                        </td>
+                        <td th:text="${tour.destination}"></td>
+                        <td>€<span th:text="${#numbers.formatDecimal(tour.basePrice,1,0)}"></span></td>
+                        <td>
+                            <span th:text="${tour.availableSeats}"></span>
+                            <span style="color:var(--text-muted)">/ <span th:text="${tour.capacity}"></span></span>
+                        </td>
+                        <td th:text="${tour.startDate}"></td>
+                        <td>
+                            <span th:if="${tour.active}"  class="badge-green">Visible</span>
+                            <span th:unless="${tour.active}" class="badge-gray">Hidden</span>
+                        </td>
+                        <td class="action-cell">
+                            <a th:href="@{/tours/{id}(id=${tour.id})}"
+                               class="btn-sm btn-secondary">View</a>
+                            <a th:href="@{/admin/tours/{id}/edit(id=${tour.id})}"
+                               class="btn-sm btn-edit">Edit</a>
+                            <form th:action="@{/admin/tours/{id}/toggle-active(id=${tour.id})}"
+                                  method="post" style="display:inline">
+                                <button type="submit"
+                                        th:class="${tour.active} ? 'btn-sm btn-hide' : 'btn-sm btn-show'">
+                                    <span th:text="${tour.active} ? 'Hide' : 'Show'"></span>
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/tours/{id}/delete(id=${tour.id})}"
+                                  method="post" style="display:inline"
+                                  onsubmit="return confirm('Delete this tour?')">
+                                <button type="submit" class="btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${#lists.isEmpty(allTours)}" class="empty-state">
+                <p>No tours yet. <a th:href="@{/admin/tours/new}">Add the first one.</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bookings table -->
+    <section class="admin-section">
+        <h2>Recent bookings</h2>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>User</th>
+                        <th>Tour</th>
+                        <th>Travelers</th>
+                        <th>Total</th>
+                        <th>Pricing</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${allBookings}">
+                        <td th:text="${b.id}"></td>
+                        <td th:text="${b.user.username}"></td>
+                        <td th:text="${b.tourPackage.name}"></td>
+                        <td th:text="${b.participants}"></td>
+                        <td>€<span th:text="${#numbers.formatDecimal(b.finalAmount,1,2)}"></span></td>
+                        <td th:text="${b.pricingStrategy}"></td>
+                        <td>
+                            <span class="booking-status"
+                                  th:classappend="${b.status == 'CONFIRMED'} ? ' status-confirmed' :
+                                                  (${b.status == 'CANCELLED'} ? ' status-cancelled' : ' status-pending')"
+                                  th:text="${b.status}"></span>
+                        </td>
+                        <td th:text="${#temporals.format(b.bookedAt,'dd MMM yyyy')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${#lists.isEmpty(allBookings)}" class="empty-state">
+                <p>No bookings yet.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p><span class="footer-brand">NextStop</span> &mdash; © 2026 Admin Panel</p>
+</footer>
+</body>
+</html>
